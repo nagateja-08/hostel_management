@@ -1,8 +1,8 @@
 databases:
-  - name: pg-paytrack-db
+  - name: paytrack-db
     plan: free
-    databaseName: pg_paytrack
-    user: pg_paytrack_user
+    databaseName: paytrack_db
+    user: paytrack_user
 
 services:
   - type: web
