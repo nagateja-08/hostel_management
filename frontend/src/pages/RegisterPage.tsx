@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { extractErrorMessage } from '../api/client';
 import { BrandMark } from '../components/layout/Sidebar';
+import { Backdrop3D } from '../components/ui/Backdrop3D';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -18,6 +19,14 @@ export function RegisterPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    setOffset({
+      x: e.clientX / window.innerWidth - 0.5,
+      y: e.clientY / window.innerHeight - 0.5,
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,26 +54,42 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#F8F9F6] px-4 py-10">
-      <div className="mx-auto w-full max-w-[430px]">
-        <div className="mb-6 flex items-center gap-2.5">
-          <BrandMark />
-          <div>
-            <div className="text-[16px] font-semibold tracking-[-0.02em] text-[#202522] leading-none">
-              PG PayTrack
-            </div>
-            <div className="mt-1 text-[12px] text-[#777F79] leading-none">
-              Set up your PG property workspace
+    <div
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setOffset({ x: 0, y: 0 })}
+      className="relative flex min-h-screen flex-col items-center justify-center px-4 py-10 overflow-hidden"
+    >
+      <Backdrop3D offset={offset} />
+
+      <div className="relative z-10 w-full max-w-[430px] perspective-scene">
+        <div className="mb-5 flex flex-col items-center text-center">
+          <div className="flex items-center gap-2.5 rounded-xl border border-white/80 bg-white/85 px-3.5 py-2 shadow-[0_8px_20px_-6px_rgba(23,76,60,0.22),inset_0_1px_0_#fff] backdrop-blur-sm">
+            <BrandMark />
+            <div className="text-left">
+              <div className="text-[15.5px] font-semibold tracking-[-0.02em] text-[#202522] leading-none">
+                PG PayTrack
+              </div>
+              <div className="mt-1 text-[11px] text-[#5B635D] leading-none">
+                Admin Workspace Setup
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="surface-3d rounded-xl p-6">
+        <div
+          className="surface-3d rounded-2xl p-6 sm:p-7"
+          style={{
+            transform: `rotateX(${(-offset.y * 3).toFixed(2)}deg) rotateY(${(offset.x * 3.5).toFixed(2)}deg)`,
+            transition: 'transform 220ms ease-out',
+            boxShadow:
+              'inset 0 1px 0 rgba(255,255,255,1), 0 24px 48px -14px rgba(17,58,46,0.22), 0 6px 14px -4px rgba(32,37,34,0.08)',
+          }}
+        >
           <h1 className="text-[20px] font-semibold tracking-[-0.015em] text-[#202522]">
             Create PG Admin account
           </h1>
-          <p className="mt-1 text-[13px] text-[#777F79]">
-            Set up your PG property workspace. Residents sign in separately under the Tenant tab.
+          <p className="mt-1 text-[13px] text-[#5B635D]">
+            Set up your property workspace. Residents log in via the Tenant tab.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
@@ -81,7 +106,7 @@ export function RegisterPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Rajesh Kulkarni"
-                className="mt-1 h-9 w-full rounded-md border border-[#DCE0DA] bg-white px-3 text-[13px] text-[#202522] focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
+                className="mt-1 h-9 w-full rounded-lg border border-[#D4DCD2] bg-white px-3 text-[13px] text-[#202522] focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
                 required
               />
             </div>
@@ -95,7 +120,7 @@ export function RegisterPage() {
                 value={propertyName}
                 onChange={(e) => setPropertyName(e.target.value)}
                 placeholder="e.g. Sri Sai Residency PG"
-                className="mt-1 h-9 w-full rounded-md border border-[#DCE0DA] bg-white px-3 text-[13px] text-[#202522] focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
+                className="mt-1 h-9 w-full rounded-lg border border-[#D4DCD2] bg-white px-3 text-[13px] text-[#202522] focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
                 required
               />
             </div>
@@ -109,7 +134,7 @@ export function RegisterPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="10-digit mobile number"
-                className="mt-1 h-9 w-full rounded-md border border-[#DCE0DA] bg-white px-3 text-[13px] text-[#202522] tabular-nums focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
+                className="mt-1 h-9 w-full rounded-lg border border-[#D4DCD2] bg-white px-3 text-[13px] text-[#202522] tabular-nums focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
                 required
               />
             </div>
@@ -121,7 +146,7 @@ export function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="owner@property.in"
-                className="mt-1 h-9 w-full rounded-md border border-[#DCE0DA] bg-white px-3 text-[13px] text-[#202522] focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
+                className="mt-1 h-9 w-full rounded-lg border border-[#D4DCD2] bg-white px-3 text-[13px] text-[#202522] focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
                 required
               />
             </div>
@@ -135,19 +160,19 @@ export function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create a strong password"
-                className="mt-1 h-9 w-full rounded-md border border-[#DCE0DA] bg-white px-3 text-[13px] text-[#202522] focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
+                className="mt-1 h-9 w-full rounded-lg border border-[#D4DCD2] bg-white px-3 text-[13px] text-[#202522] focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
                 required
               />
             </div>
 
-            <Button type="submit" className="w-full" loading={loading}>
-              Create Account
+            <Button type="submit" className="w-full h-10" loading={loading}>
+              Create Admin Account
             </Button>
           </form>
 
-          <p className="mt-4 text-center text-[12.5px] text-[#777F79]">
+          <p className="mt-4 text-center text-[12.5px] text-[#5B635D]">
             Already registered?{' '}
-            <Link to="/login" className="font-medium text-[#174C3C] hover:underline">
+            <Link to="/login" className="font-semibold text-[#174C3C] hover:underline">
               Sign in
             </Link>
           </p>

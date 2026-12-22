@@ -7,7 +7,7 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#202522]">
+    <div className="min-h-screen text-[#202522]">
       <Sidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
       <div className="lg:pl-[240px] flex min-h-screen flex-col">
         <TopHeader onOpenMobileMenu={() => setMobileOpen(true)} />

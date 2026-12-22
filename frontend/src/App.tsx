@@ -23,7 +23,7 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
   const { role, owner, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9F6] text-[13px] text-[#777F79]">
+      <div className="flex min-h-screen items-center justify-center text-[13px] text-[#5B635D]">
         Loading admin workspace...
       </div>
     );
@@ -41,7 +41,7 @@ function TenantRoute({ children }: { children: React.ReactNode }) {
   const { role, tenantUser, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9F6] text-[13px] text-[#777F79]">
+      <div className="flex min-h-screen items-center justify-center text-[13px] text-[#5B635D]">
         Loading resident portal...
       </div>
     );
@@ -59,7 +59,7 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
   const { role, owner, tenantUser, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9F6] text-[13px] text-[#777F79]">
+      <div className="flex min-h-screen items-center justify-center text-[13px] text-[#5B635D]">
         Loading...
       </div>
     );

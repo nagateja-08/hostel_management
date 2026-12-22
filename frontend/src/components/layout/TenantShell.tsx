@@ -130,7 +130,7 @@ export function TenantShell() {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F9F6] text-[#202522]">
+    <div className="min-h-screen text-[#202522]">
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[240px]">
         {sidebarContent}
       </aside>
