@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -48,3 +48,22 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def ensure_schema_migrations() -> None:
+    """Safely add new columns to existing SQLite/PostgreSQL databases without dropping data."""
+    inspector = inspect(engine)
+    if "tenants" not in inspector.get_table_names():
+        return
+    cols = {c["name"] for c in inspector.get_columns("tenants")}
+    with engine.begin() as conn:
+        if "password_hash" not in cols:
+            conn.execute(
+                text("ALTER TABLE tenants ADD COLUMN password_hash VARCHAR(255) NOT NULL DEFAULT ''")
+            )
+        if "portal_active" not in cols:
+            default_true = "1" if is_sqlite else "TRUE"
+            conn.execute(
+                text(f"ALTER TABLE tenants ADD COLUMN portal_active BOOLEAN NOT NULL DEFAULT {default_true}")
+            )
+

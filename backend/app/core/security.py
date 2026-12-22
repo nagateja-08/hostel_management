@@ -23,7 +23,13 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return False
 
 
-def create_access_token(subject: str | int, email: str, expires_delta: timedelta | None = None) -> str:
+def create_access_token(
+    subject: str | int,
+    email: str,
+    role: str = "admin",
+    owner_id: int | None = None,
+    expires_delta: timedelta | None = None,
+) -> str:
     settings = get_settings()
     now = datetime.now(timezone.utc)
     expire = now + (
@@ -34,6 +40,8 @@ def create_access_token(subject: str | int, email: str, expires_delta: timedelta
     payload = {
         "sub": str(subject),
         "email": email,
+        "role": role,
+        "owner_id": owner_id if owner_id is not None else subject,
         "iat": now,
         "exp": expire,
     }

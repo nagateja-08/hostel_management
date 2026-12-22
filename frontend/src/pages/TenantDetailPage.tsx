@@ -134,6 +134,9 @@ export function TenantDetailPage() {
             <Badge tone={statusToTone(detail.current_payment_status)}>
               {detail.current_payment_status}
             </Badge>
+            <Badge tone={detail.portal_active ? 'green' : 'neutral'}>
+              {detail.portal_active ? 'Portal Active' : 'Portal Disabled'}
+            </Badge>
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-[#777F79]">
             <span className="inline-flex items-center gap-1 tabular-nums">

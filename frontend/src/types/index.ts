@@ -1,16 +1,40 @@
+export type UserRole = 'admin' | 'tenant';
+
 export interface Owner {
   id: number;
   full_name: string;
   email: string;
   phone: string;
   property_name: string;
+  role: 'admin';
   created_at: string;
 }
 
 export interface AuthResponse {
   access_token: string;
   token_type: string;
+  role: 'admin';
   owner: Owner;
+}
+
+export interface TenantPortalUser {
+  id: number;
+  owner_id: number;
+  full_name: string;
+  phone: string;
+  email: string;
+  room_id: number | null;
+  room_number: string;
+  property_name: string;
+  status: 'active' | 'inactive';
+  role: 'tenant';
+}
+
+export interface TenantAuthResponse {
+  access_token: string;
+  token_type: string;
+  role: 'tenant';
+  tenant: TenantPortalUser;
 }
 
 export interface RoomTenantBrief {
@@ -53,6 +77,7 @@ export interface Tenant {
   status: 'active' | 'inactive';
   emergency_contact: string;
   notes: string;
+  portal_active: boolean;
   current_month: string;
   current_month_expected: number;
   current_month_paid: number;
@@ -222,3 +247,50 @@ export interface PropertySettings {
   reminder_days_before: number;
   reminder_template: string;
 }
+
+export interface ReminderItem {
+  id: number;
+  tenant_id: number;
+  billing_month: string;
+  channel: string;
+  message_text: string;
+  sent_at: string;
+}
+
+export interface TenantRoomSummary {
+  room_number: string;
+  floor: string;
+  room_type: string;
+  capacity: number;
+  occupied_beds: number;
+  amenities: string;
+}
+
+export interface TenantPortalDashboard {
+  tenant: TenantPortalUser;
+  property_name: string;
+  property_address: string;
+  owner_name: string;
+  owner_phone: string;
+  upi_id: string;
+  monthly_rent: number;
+  security_deposit: number;
+  joining_date: string;
+  rent_due_day: number;
+  emergency_contact: string;
+  room: TenantRoomSummary | null;
+  current_month: string;
+  current_month_label: string;
+  current_month_expected: number;
+  current_month_paid: number;
+  current_month_balance: number;
+  current_payment_status: TenantPaymentStatus;
+  due_date: string | null;
+  overdue_days: number;
+  total_paid_all_time: number;
+  awaiting_verification_count: number;
+  monthly_ledger: TenantMonthlyLedgerItem[];
+  payments: Payment[];
+  reminders: ReminderItem[];
+}
+

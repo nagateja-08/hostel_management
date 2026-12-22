@@ -10,6 +10,7 @@ import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { PageHeader } from '../components/ui/PageHeader';
 import { PageSkeleton } from '../components/ui/Skeleton';
+import { TiltCard } from '../components/ui/TiltCard';
 import { useToast } from '../context/ToastContext';
 import type { PendingRentItem, PendingRentSummary, Tenant } from '../types';
 import {
@@ -89,30 +90,30 @@ export function PendingRentPage() {
 
       {/* Summary metrics */}
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3">
+        <TiltCard className="rounded-lg px-4 py-3">
           <div className="text-[12px] text-[#777F79]">Total Outstanding</div>
           <div className="mt-1 text-[22px] font-semibold text-[#202522] tabular-nums">
             {formatINR(summary?.total_outstanding ?? 0)}
           </div>
-        </div>
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3">
+        </TiltCard>
+        <TiltCard className="rounded-lg px-4 py-3">
           <div className="text-[12px] text-[#777F79]">Pending (Unpaid)</div>
           <div className="mt-1 text-[22px] font-semibold text-[#9C6A15] tabular-nums">
             {summary?.pending_count ?? 0}
           </div>
-        </div>
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3">
+        </TiltCard>
+        <TiltCard className="rounded-lg px-4 py-3">
           <div className="text-[12px] text-[#777F79]">Partially Paid</div>
           <div className="mt-1 text-[22px] font-semibold text-[#9C6A15] tabular-nums">
             {summary?.partially_paid_count ?? 0}
           </div>
-        </div>
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3">
+        </TiltCard>
+        <TiltCard className="rounded-lg px-4 py-3">
           <div className="text-[12px] text-[#777F79]">Overdue Balances</div>
           <div className="mt-1 text-[22px] font-semibold text-[#A23333] tabular-nums">
             {summary?.overdue_count ?? 0}
           </div>
-        </div>
+        </TiltCard>
       </div>
 
       {/* Filters */}

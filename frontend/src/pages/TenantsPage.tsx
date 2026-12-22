@@ -180,7 +180,7 @@ export function TenantsPage() {
           }
         />
       ) : (
-        <div className="rounded-lg border border-[#E7EAE6] bg-white overflow-hidden">
+        <div className="surface-3d rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>

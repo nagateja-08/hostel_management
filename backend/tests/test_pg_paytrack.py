@@ -318,6 +318,80 @@ def test_seeded_demo_property_endpoints(tmp_path):
 
             notifs = c.get("/api/notifications", headers=headers).json()
             assert notifs["count"] > 0
+
+            # Tenant Portal Login (by email & by phone) for Pranav Kulkarni
+            t_login = c.post(
+                "/api/auth/tenant/login",
+                json={"identifier": "pranav.k@gmail.com", "password": "Tenant@2026"},
+            )
+            assert t_login.status_code == 200, t_login.text
+            assert t_login.json()["role"] == "tenant"
+            t_headers = {"Authorization": f"Bearer {t_login.json()['access_token']}"}
+
+            # Phone login also works
+            t_login_phone = c.post(
+                "/api/auth/tenant/login",
+                json={"identifier": "9611556677", "password": "Tenant@2026"},
+            )
+            assert t_login_phone.status_code == 200
+
+            # Strict RBAC separation: tenant cannot access admin endpoints
+            assert c.get("/api/dashboard", headers=t_headers).status_code == 403
+            assert c.get("/api/tenants", headers=t_headers).status_code == 403
+            assert c.get("/api/rooms", headers=t_headers).status_code == 403
+            assert c.get("/api/payments", headers=t_headers).status_code == 403
+            assert c.get("/api/reports", headers=t_headers).status_code == 403
+            assert c.get("/api/settings", headers=t_headers).status_code == 403
+
+            # Admin cannot access tenant-only portal endpoint directly
+            assert c.get("/api/tenant/dashboard", headers=headers).status_code == 403
+
+            # Tenant sees ONLY their own ledger & balance (₹3,000 remaining)
+            t_dash = c.get("/api/tenant/dashboard", headers=t_headers).json()
+            assert t_dash["tenant"]["full_name"] == "Pranav Kulkarni"
+            assert t_dash["current_month_balance"] == 3000.0
+            assert t_dash["upi_id"] == "srisairesidency@okicici"
+
+            # Tenant submits ₹3,000 UPI reference -> stays pending_verification until Admin confirms
+            cur_month = t_dash["current_month"]
+            submit_res = c.post(
+                "/api/tenant/payments",
+                headers=t_headers,
+                json={
+                    "billing_month": cur_month,
+                    "amount": 3000,
+                    "payment_date": date.today().isoformat(),
+                    "payment_method": "upi",
+                    "transaction_reference": "UTR/7788990011",
+                    "notes": "Paid via GPay",
+                },
+            )
+            assert submit_res.status_code == 201, submit_res.text
+            sub_id = submit_res.json()["id"]
+            assert submit_res.json()["status"] == "pending_verification"
+
+            # Balance stays ₹3,000 until Admin verifies
+            t_dash_after_submit = c.get("/api/tenant/dashboard", headers=t_headers).json()
+            assert t_dash_after_submit["current_month_balance"] == 3000.0
+            assert t_dash_after_submit["awaiting_verification_count"] == 1
+
+            # Admin sees the new pending verification in notifications and payments, and confirms it
+            admin_payments = c.get(
+                "/api/payments?status=pending_verification", headers=headers
+            ).json()
+            assert any(p["id"] == sub_id for p in admin_payments["items"])
+
+            confirm_res = c.patch(
+                f"/api/payments/{sub_id}/confirm",
+                headers=headers,
+                json={"status": "confirmed"},
+            )
+            assert confirm_res.status_code == 200
+
+            # Now Tenant's balance drops to ₹0 (Paid)
+            t_dash_confirmed = c.get("/api/tenant/dashboard", headers=t_headers).json()
+            assert t_dash_confirmed["current_month_balance"] == 0.0
+            assert t_dash_confirmed["current_payment_status"] == "Paid"
     finally:
         app.dependency_overrides.clear()
         engine.dispose()

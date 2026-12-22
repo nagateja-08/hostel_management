@@ -121,6 +121,7 @@ def seed_demo_data_if_empty(db: Session) -> None:
         ("Kunal Bhatia", "9886809010", "kunal.b@gmail.com", "203", Decimal("8000.00"), Decimal("15000.00"), _safe_day(m_minus_6, 5), 5, "inactive", _safe_day(m_minus_3, 29), "inactive_settled"),
     ]
 
+    default_tenant_pw_hash = hash_password("Tenant@2026")
     tenants: list[tuple[Tenant, str, str]] = []
     for (
         name,
@@ -149,6 +150,8 @@ def seed_demo_data_if_empty(db: Session) -> None:
             status=t_status,
             emergency_contact=f"Parent - 98450{phone[-5:]}",
             notes="Verified Aadhaar KYC at check-in." if t_status == "active" else "Vacated & security deposit settled.",
+            password_hash=default_tenant_pw_hash,
+            portal_active=t_status == "active",
         )
         db.add(t)
         tenants.append((t, scenario, room_num))
@@ -377,4 +380,18 @@ def seed_demo_data_if_empty(db: Session) -> None:
         )
     )
 
+    db.commit()
+
+
+def backfill_tenant_portal_passwords(db: Session) -> None:
+    """Ensure existing tenants in upgraded DBs get a default portal password if missing."""
+    tenants_missing_pw = db.scalars(
+        select(Tenant).where(Tenant.password_hash == "")
+    ).all()
+    if not tenants_missing_pw:
+        return
+    default_hash = hash_password("Tenant@2026")
+    for t in tenants_missing_pw:
+        t.password_hash = default_hash
+        t.portal_active = t.status == "active"
     db.commit()

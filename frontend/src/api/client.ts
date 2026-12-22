@@ -3,6 +3,7 @@ import axios from 'axios';
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() || '/api';
 
 export const TOKEN_STORAGE_KEY = 'pg_paytrack_token';
+export const ROLE_STORAGE_KEY = 'pg_paytrack_role';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -27,6 +28,7 @@ apiClient.interceptors.response.use(
       const path = window.location.pathname;
       if (path !== '/login' && path !== '/register') {
         localStorage.removeItem(TOKEN_STORAGE_KEY);
+        localStorage.removeItem(ROLE_STORAGE_KEY);
         window.location.href = '/login';
       }
     }

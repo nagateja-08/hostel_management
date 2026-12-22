@@ -40,6 +40,8 @@ export function TenantFormModal({
   const [status, setStatus] = useState<'active' | 'inactive'>('active');
   const [emergencyContact, setEmergencyContact] = useState('');
   const [notes, setNotes] = useState('');
+  const [portalActive, setPortalActive] = useState(true);
+  const [portalPassword, setPortalPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -58,6 +60,8 @@ export function TenantFormModal({
       setStatus(editingTenant.status);
       setEmergencyContact(editingTenant.emergency_contact);
       setNotes(editingTenant.notes);
+      setPortalActive(editingTenant.portal_active ?? true);
+      setPortalPassword('');
     } else {
       const openRoom =
         rooms.find((r) => r.id === preselectedRoomId && r.available_beds > 0) ??
@@ -75,6 +79,8 @@ export function TenantFormModal({
       setStatus('active');
       setEmergencyContact('');
       setNotes('');
+      setPortalActive(true);
+      setPortalPassword('Tenant@2026');
     }
   }, [open, editingTenant, preselectedRoomId, rooms, settings]);
 
@@ -117,6 +123,10 @@ export function TenantFormModal({
       setError('Rent due day must be between 1 and 28.');
       return;
     }
+    if (portalPassword.trim() && portalPassword.trim().length < 6) {
+      setError('Resident portal password must be at least 6 characters.');
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -133,6 +143,8 @@ export function TenantFormModal({
           status,
           emergency_contact: emergencyContact.trim(),
           notes: notes.trim(),
+          portal_active: portalActive,
+          portal_password: portalPassword.trim() || undefined,
         });
         showToast('Resident details updated');
       } else {
@@ -147,6 +159,8 @@ export function TenantFormModal({
           rent_due_day: dueDayVal,
           emergency_contact: emergencyContact.trim(),
           notes: notes.trim(),
+          portal_active: portalActive,
+          portal_password: portalPassword.trim() || 'Tenant@2026',
         });
         showToast('New resident added', {
           description: `${fullName.trim()} assigned to Room ${rooms.find((r) => r.id === Number(roomId))?.room_number ?? ''}.`,
@@ -339,6 +353,37 @@ export function TenantFormModal({
               placeholder="KYC reference or special terms"
               className="mt-1 h-9 w-full rounded-md border border-[#DCE0DA] bg-white px-3 text-[13px] text-[#202522] focus:border-[#174C3C] focus:outline-none focus:ring-2 focus:ring-[#174C3C]/15"
             />
+          </div>
+
+          <div className="sm:col-span-2 rounded-lg border border-[#E7EAE6] bg-[#F8F9F6] p-3 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[12.5px] font-semibold text-[#202522]">
+                Resident Portal Login Access
+              </span>
+              <label className="inline-flex items-center gap-2 text-[12.5px] text-[#202522] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={portalActive}
+                  onChange={(e) => setPortalActive(e.target.checked)}
+                  className="accent-[#174C3C]"
+                />
+                <span>Portal Enabled</span>
+              </label>
+            </div>
+            <div>
+              <label className="block text-[11.5px] text-[#777F79]">
+                {isEdit
+                  ? 'Reset Resident Password (leave blank to keep current password)'
+                  : 'Initial Resident Password (sign in with email or phone)'}
+              </label>
+              <input
+                type="text"
+                value={portalPassword}
+                onChange={(e) => setPortalPassword(e.target.value)}
+                placeholder={isEdit ? 'Enter new password to reset (min 6 chars)' : 'Tenant@2026'}
+                className="mt-1 h-8 w-full rounded-md border border-[#DCE0DA] bg-white px-3 text-[12.5px] text-[#202522] focus:border-[#174C3C] focus:outline-none"
+              />
+            </div>
           </div>
         </div>
 

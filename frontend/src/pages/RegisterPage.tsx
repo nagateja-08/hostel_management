@@ -59,12 +59,12 @@ export function RegisterPage() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#E7EAE6] bg-white p-6">
+        <div className="surface-3d rounded-xl p-6">
           <h1 className="text-[20px] font-semibold tracking-[-0.015em] text-[#202522]">
-            Create owner account
+            Create PG Admin account
           </h1>
           <p className="mt-1 text-[13px] text-[#777F79]">
-            Start tracking rooms, residents, and monthly rent collections.
+            Set up your PG property workspace. Residents sign in separately under the Tenant tab.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">

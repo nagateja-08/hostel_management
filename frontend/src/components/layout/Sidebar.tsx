@@ -98,14 +98,19 @@ export function Sidebar({
   };
 
   const sidebarContent = (
-    <div className="flex h-full w-[240px] flex-col border-r border-[#E7EAE6] bg-white">
+    <div className="flex h-full w-[240px] flex-col border-r border-[#E7EAE6] bg-white shadow-[2px_0_12px_-6px_rgba(32,37,34,0.06)]">
       {/* Brand header */}
       <div className="flex h-14 items-center justify-between border-b border-[#E7EAE6] px-4">
         <Link to="/" onClick={onCloseMobile} className="flex items-center gap-2.5 min-w-0">
           <BrandMark />
           <div className="min-w-0">
-            <div className="text-[14.5px] font-semibold tracking-[-0.015em] text-[#202522] leading-none">
-              PG PayTrack
+            <div className="flex items-center gap-1.5">
+              <span className="text-[14.5px] font-semibold tracking-[-0.015em] text-[#202522] leading-none">
+                PG PayTrack
+              </span>
+              <span className="rounded border border-[#CFE2D5] bg-[#EAF3ED] px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wider text-[#174C3C]">
+                Admin
+              </span>
             </div>
             <div className="mt-1 truncate text-[11px] text-[#777F79] leading-none">
               {owner?.property_name || 'Property Ledger'}

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
+import { TenantShell } from './components/layout/TenantShell';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
@@ -13,15 +14,22 @@ import { RoomsPage } from './pages/RoomsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TenantDetailPage } from './pages/TenantDetailPage';
 import { TenantsPage } from './pages/TenantsPage';
+import { TenantOverviewPage } from './pages/tenant/TenantOverviewPage';
+import { TenantPayPage } from './pages/tenant/TenantPayPage';
+import { TenantPaymentsPage } from './pages/tenant/TenantPaymentsPage';
+import { TenantProfilePage } from './pages/tenant/TenantProfilePage';
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { owner, loading } = useAuth();
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { role, owner, loading } = useAuth();
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F8F9F6] text-[13px] text-[#777F79]">
-        Loading workspace...
+        Loading admin workspace...
       </div>
     );
+  }
+  if (role === 'tenant') {
+    return <Navigate to="/tenant" replace />;
   }
   if (!owner) {
     return <Navigate to="/login" replace />;
@@ -29,8 +37,26 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+function TenantRoute({ children }: { children: React.ReactNode }) {
+  const { role, tenantUser, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F9F6] text-[13px] text-[#777F79]">
+        Loading resident portal...
+      </div>
+    );
+  }
+  if (role === 'admin') {
+    return <Navigate to="/" replace />;
+  }
+  if (!tenantUser) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+}
+
 function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
-  const { owner, loading } = useAuth();
+  const { role, owner, tenantUser, loading } = useAuth();
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F8F9F6] text-[13px] text-[#777F79]">
@@ -38,8 +64,11 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-  if (owner) {
+  if (role === 'admin' && owner) {
     return <Navigate to="/" replace />;
+  }
+  if (role === 'tenant' && tenantUser) {
+    return <Navigate to="/tenant" replace />;
   }
   return <>{children}</>;
 }
@@ -67,11 +96,12 @@ export function App() {
               }
             />
 
+            {/* Admin Portal Routes */}
             <Route
               element={
-                <ProtectedRoute>
+                <AdminRoute>
                   <AppShell />
-                </ProtectedRoute>
+                </AdminRoute>
               }
             >
               <Route path="/" element={<DashboardPage />} />
@@ -84,7 +114,21 @@ export function App() {
               <Route path="/settings" element={<SettingsPage />} />
             </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            {/* Tenant Portal Routes */}
+            <Route
+              element={
+                <TenantRoute>
+                  <TenantShell />
+                </TenantRoute>
+              }
+            >
+              <Route path="/tenant" element={<TenantOverviewPage />} />
+              <Route path="/tenant/pay" element={<TenantPayPage />} />
+              <Route path="/tenant/payments" element={<TenantPaymentsPage />} />
+              <Route path="/tenant/profile" element={<TenantProfilePage />} />
+            </Route>
+
+            <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </BrowserRouter>
         <ToastContainer />

@@ -19,6 +19,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import { PageHeader } from '../components/ui/PageHeader';
 import { PageSkeleton } from '../components/ui/Skeleton';
+import { TiltCard } from '../components/ui/TiltCard';
 import { useToast } from '../context/ToastContext';
 import type { PropertySettings, Room, Tenant } from '../types';
 import { formatINR } from '../utils/format';
@@ -118,30 +119,30 @@ export function RoomsPage() {
 
       {/* Compact Occupancy Summary Strip */}
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3">
+        <TiltCard className="rounded-lg px-4 py-3">
           <div className="text-[12px] text-[#777F79]">Total Rooms</div>
           <div className="mt-1 text-[22px] font-semibold text-[#202522] tabular-nums">
             {rooms.length}
           </div>
-        </div>
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3">
+        </TiltCard>
+        <TiltCard className="rounded-lg px-4 py-3">
           <div className="text-[12px] text-[#777F79]">Occupied Beds</div>
           <div className="mt-1 text-[22px] font-semibold text-[#174C3C] tabular-nums">
             {occupiedBeds} <span className="text-[13px] font-normal text-[#777F79]">/ {totalBeds}</span>
           </div>
-        </div>
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3">
+        </TiltCard>
+        <TiltCard className="rounded-lg px-4 py-3">
           <div className="text-[12px] text-[#777F79]">Available Beds</div>
           <div className="mt-1 text-[22px] font-semibold text-[#202522] tabular-nums">
             {availableBeds}
           </div>
-        </div>
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3">
+        </TiltCard>
+        <TiltCard className="rounded-lg px-4 py-3">
           <div className="text-[12px] text-[#777F79]">Occupancy Rate</div>
           <div className="mt-1 text-[22px] font-semibold text-[#202522] tabular-nums">
             {occupancyPct}%
           </div>
-        </div>
+        </TiltCard>
       </div>
 
       {/* Controls */}
@@ -249,8 +250,8 @@ export function RoomsPage() {
                           {Array.from({ length: room.capacity }).map((_, idx) => (
                             <span
                               key={idx}
-                              className={`h-2 w-2 rounded-full ${
-                                idx < room.occupied_beds ? 'bg-[#174C3C]' : 'bg-[#DDE2DC]'
+                              className={`h-3 w-4 rounded-[3px] ${
+                                idx < room.occupied_beds ? 'bed-3d-occupied' : 'bed-3d-available'
                               }`}
                             />
                           ))}
@@ -316,10 +317,11 @@ export function RoomsPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredRooms.map((room) => (
-            <div
+            <TiltCard
               key={room.id}
-              className="flex flex-col justify-between rounded-lg border border-[#E7EAE6] bg-white p-4"
+              className="rounded-lg p-4"
             >
+              <div className="flex h-full flex-col justify-between">
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -333,6 +335,22 @@ export function RoomsPage() {
                   <Badge tone={statusToTone(room.room_status)} dot>
                     {room.room_status}
                   </Badge>
+                </div>
+
+                {/* 3D Bed Visual Slots */}
+                <div className="mt-3 flex items-center gap-1.5">
+                  {Array.from({ length: room.capacity }).map((_, idx) => (
+                    <span
+                      key={idx}
+                      className={`h-3.5 w-6 rounded-[4px] ${
+                        idx < room.occupied_beds ? 'bed-3d-occupied' : 'bed-3d-available'
+                      }`}
+                      title={idx < room.occupied_beds ? 'Occupied bed' : 'Available bed'}
+                    />
+                  ))}
+                  <span className="ml-1.5 text-[11px] text-[#777F79] tabular-nums">
+                    {room.available_beds} open
+                  </span>
                 </div>
 
                 <div className="mt-3 flex items-center justify-between border-y border-[#E7EAE6] py-2.5 text-[12.5px]">
@@ -398,7 +416,8 @@ export function RoomsPage() {
                   </button>
                 </div>
               </div>
-            </div>
+              </div>
+            </TiltCard>
           ))}
         </div>
       )}

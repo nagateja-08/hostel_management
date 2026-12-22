@@ -11,7 +11,10 @@ import type {
   ReportsResponse,
   Room,
   Tenant,
+  TenantAuthResponse,
   TenantDetail,
+  TenantPortalDashboard,
+  TenantPortalUser,
 } from '../types';
 
 export const authApi = {
@@ -25,6 +28,11 @@ export const authApi = {
     property_name: string;
   }) => apiClient.post<AuthResponse>('/auth/register', payload).then((r) => r.data),
   me: () => apiClient.get<Owner>('/auth/me').then((r) => r.data),
+  tenantLogin: (identifier: string, password: string) =>
+    apiClient
+      .post<TenantAuthResponse>('/auth/tenant/login', { identifier, password })
+      .then((r) => r.data),
+  tenantMe: () => apiClient.get<TenantPortalUser>('/auth/tenant/me').then((r) => r.data),
 };
 
 export const dashboardApi = {
@@ -85,6 +93,8 @@ export const tenantsApi = {
     rent_due_day: number;
     emergency_contact?: string;
     notes?: string;
+    portal_password?: string;
+    portal_active?: boolean;
   }) => apiClient.post<Tenant>('/tenants', payload).then((r) => r.data),
   update: (
     id: number,
@@ -101,6 +111,8 @@ export const tenantsApi = {
       status: 'active' | 'inactive';
       emergency_contact: string;
       notes: string;
+      portal_password: string;
+      portal_active: boolean;
     }>
   ) => apiClient.put<Tenant>(`/tenants/${id}`, payload).then((r) => r.data),
   remove: (id: number) => apiClient.delete(`/tenants/${id}`),
@@ -207,6 +219,23 @@ export const settingsApi = {
     apiClient.put<PropertySettings>('/settings', payload).then((r) => r.data),
   changePassword: (current_password: string, new_password: string) =>
     apiClient.post('/settings/change-password', { current_password, new_password }).then((r) => r.data),
+};
+
+export const tenantPortalApi = {
+  getDashboard: () =>
+    apiClient.get<TenantPortalDashboard>('/tenant/dashboard').then((r) => r.data),
+  submitPayment: (payload: {
+    billing_month: string;
+    amount: number;
+    payment_date: string;
+    payment_method: 'upi' | 'bank_transfer';
+    transaction_reference: string;
+    notes?: string;
+  }) => apiClient.post<Payment>('/tenant/payments', payload).then((r) => r.data),
+  changePassword: (current_password: string, new_password: string) =>
+    apiClient
+      .post('/tenant/change-password', { current_password, new_password })
+      .then((r) => r.data),
 };
 
 function triggerBlobDownload(blobData: BlobPart, filename: string): void {

@@ -135,6 +135,8 @@ class Tenant(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active", index=True)
     emergency_contact: Mapped[str] = mapped_column(String(120), nullable=False, default="")
     notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    portal_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, onupdate=utcnow

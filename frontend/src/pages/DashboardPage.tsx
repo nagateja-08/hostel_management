@@ -25,6 +25,7 @@ import { Badge, statusToTone } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { PageHeader } from '../components/ui/PageHeader';
 import { PageSkeleton } from '../components/ui/Skeleton';
+import { TiltCard } from '../components/ui/TiltCard';
 import { useAuth } from '../context/AuthContext';
 import type {
   DashboardSummary,
@@ -163,7 +164,7 @@ export function DashboardPage() {
 
       {/* Four compact financial KPI metrics */}
       <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3.5">
+        <TiltCard className="rounded-lg px-4 py-3.5">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[#777F79]">Expected Rent</span>
             <span className="h-2 w-2 rounded-full bg-[#9AA49D]" />
@@ -174,9 +175,9 @@ export function DashboardPage() {
           <p className="mt-1 text-[12px] text-[#777F79] tabular-nums">
             For {summary.selected_month_label} billing cycle
           </p>
-        </div>
+        </TiltCard>
 
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3.5">
+        <TiltCard className="rounded-lg px-4 py-3.5">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[#777F79]">Collected Rent</span>
             <span className="h-2 w-2 rounded-full bg-[#174C3C]" />
@@ -188,9 +189,9 @@ export function DashboardPage() {
             <span className="font-medium text-[#174C3C]">{summary.collection_rate}%</span> of
             expected rent received
           </p>
-        </div>
+        </TiltCard>
 
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3.5">
+        <TiltCard className="rounded-lg px-4 py-3.5">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[#777F79]">Outstanding Rent</span>
             <span
@@ -216,9 +217,9 @@ export function DashboardPage() {
               'No overdue balances'
             )}
           </p>
-        </div>
+        </TiltCard>
 
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3.5">
+        <TiltCard className="rounded-lg px-4 py-3.5">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[#777F79]">Total Active Tenants</span>
             <span className="h-2 w-2 rounded-full bg-[#174C3C]" />
@@ -229,12 +230,12 @@ export function DashboardPage() {
           <p className="mt-1 text-[12px] text-[#777F79] tabular-nums">
             {summary.occupied_beds}/{summary.total_beds} beds occupied ({summary.occupancy_rate}%)
           </p>
-        </div>
+        </TiltCard>
       </section>
 
       {/* Main two-column section: Collection chart & Status breakdown */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-7 min-w-0 rounded-lg border border-[#E7EAE6] bg-white p-5">
+        <div className="lg:col-span-7 min-w-0 surface-3d rounded-lg p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h2 className="text-[16px] font-semibold text-[#202522]">
@@ -310,7 +311,7 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-lg border border-[#E7EAE6] bg-white p-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 surface-3d rounded-lg p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <div>
@@ -407,7 +408,7 @@ export function DashboardPage() {
       {/* Bottom section: Recent Transactions + Pending Rent */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Recent Transactions */}
-        <div className="lg:col-span-7 rounded-lg border border-[#E7EAE6] bg-white overflow-hidden">
+        <div className="lg:col-span-7 surface-3d rounded-lg overflow-hidden">
           <div className="flex items-center justify-between border-b border-[#E7EAE6] px-5 py-3.5">
             <div>
               <h2 className="text-[16px] font-semibold text-[#202522]">Recent Transactions</h2>
@@ -475,7 +476,7 @@ export function DashboardPage() {
         </div>
 
         {/* Pending Rent compact list */}
-        <div className="lg:col-span-5 rounded-lg border border-[#E7EAE6] bg-white overflow-hidden">
+        <div className="lg:col-span-5 surface-3d rounded-lg overflow-hidden">
           <div className="flex items-center justify-between border-b border-[#E7EAE6] px-5 py-3.5">
             <div>
               <h2 className="text-[16px] font-semibold text-[#202522]">Pending Rent</h2>

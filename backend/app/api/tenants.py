@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_owner
 from app.core.database import get_db
+from app.core.security import hash_password
 from app.models.models import Owner, Payment, RentObligation, Room, Tenant
 from app.schemas.schemas import (
     TenantCreate,
@@ -99,6 +100,7 @@ def _serialize_tenant_out(
         status=tenant.status,
         emergency_contact=tenant.emergency_contact,
         notes=tenant.notes,
+        portal_active=tenant.portal_active,
         current_month=cur_month,
         current_month_expected=expected,
         current_month_paid=paid,
@@ -164,6 +166,8 @@ def create_tenant(
         status="active",
         emergency_contact=payload.emergency_contact.strip(),
         notes=payload.notes.strip(),
+        password_hash=hash_password(payload.portal_password or "Tenant@2026"),
+        portal_active=payload.portal_active,
     )
     db.add(tenant)
     db.flush()
@@ -317,6 +321,10 @@ def update_tenant(
         tenant.emergency_contact = payload.emergency_contact.strip()
     if payload.notes is not None:
         tenant.notes = payload.notes.strip()
+    if payload.portal_password:
+        tenant.password_hash = hash_password(payload.portal_password)
+    if payload.portal_active is not None:
+        tenant.portal_active = payload.portal_active
 
     # Keep current month's obligation synchronized with current rent / due day if modified
     cur_month = current_billing_month()

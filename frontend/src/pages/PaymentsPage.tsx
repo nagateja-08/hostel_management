@@ -18,6 +18,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import { PageHeader } from '../components/ui/PageHeader';
 import { PageSkeleton } from '../components/ui/Skeleton';
+import { TiltCard } from '../components/ui/TiltCard';
 import { useToast } from '../context/ToastContext';
 import type { Payment, PaymentsListResponse, Tenant } from '../types';
 import {
@@ -143,7 +144,7 @@ export function PaymentsPage() {
 
       {/* Financial summary strip */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3.5">
+        <TiltCard className="rounded-lg px-4 py-3.5">
           <div className="text-[12px] text-[#777F79]">Total Collected (Confirmed)</div>
           <div className="mt-1 text-[24px] font-semibold text-[#202522] tabular-nums">
             {formatINR(data?.total_collected ?? 0)}
@@ -151,9 +152,9 @@ export function PaymentsPage() {
           <div className="mt-0.5 text-[11.5px] text-[#777F79]">
             All confirmed rent receipts across cycles
           </div>
-        </div>
+        </TiltCard>
 
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3.5">
+        <TiltCard className="rounded-lg px-4 py-3.5">
           <div className="text-[12px] text-[#777F79]">Payments This Month</div>
           <div className="mt-1 text-[24px] font-semibold text-[#174C3C] tabular-nums">
             {formatINR(data?.collected_this_month ?? 0)}
@@ -161,9 +162,9 @@ export function PaymentsPage() {
           <div className="mt-0.5 text-[11.5px] text-[#777F79]">
             Confirmed against current billing month
           </div>
-        </div>
+        </TiltCard>
 
-        <div className="rounded-lg border border-[#E7EAE6] bg-white px-4 py-3.5">
+        <TiltCard className="rounded-lg px-4 py-3.5">
           <div className="text-[12px] text-[#777F79]">Transaction Count</div>
           <div className="mt-1 text-[24px] font-semibold text-[#202522] tabular-nums">
             {data?.transaction_count ?? 0}
@@ -177,7 +178,7 @@ export function PaymentsPage() {
               'All logged transactions verified'
             )}
           </div>
-        </div>
+        </TiltCard>
       </div>
 
       {/* Filters */}

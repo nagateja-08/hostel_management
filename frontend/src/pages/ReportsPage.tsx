@@ -103,7 +103,7 @@ export function ReportsPage() {
       />
 
       {/* Section 1: Monthly Collection Report */}
-      <section className="rounded-lg border border-[#E7EAE6] bg-white overflow-hidden">
+      <section className="surface-3d rounded-lg overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7EAE6] px-5 py-3.5">
           <div>
             <h2 className="text-[16px] font-semibold text-[#202522]">Monthly Collection Report</h2>
@@ -203,7 +203,7 @@ export function ReportsPage() {
 
       {/* Section 2 & 3: Payment Method Distribution + Outstanding Rent Report */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <section className="lg:col-span-5 rounded-lg border border-[#E7EAE6] bg-white overflow-hidden">
+        <section className="lg:col-span-5 surface-3d rounded-lg overflow-hidden">
           <div className="flex items-center justify-between border-b border-[#E7EAE6] px-5 py-3.5">
             <div>
               <h2 className="text-[16px] font-semibold text-[#202522]">
@@ -247,7 +247,7 @@ export function ReportsPage() {
           </div>
         </section>
 
-        <section className="lg:col-span-7 rounded-lg border border-[#E7EAE6] bg-white overflow-hidden">
+        <section className="lg:col-span-7 surface-3d rounded-lg overflow-hidden">
           <div className="flex items-center justify-between border-b border-[#E7EAE6] px-5 py-3.5">
             <div>
               <h2 className="text-[16px] font-semibold text-[#202522]">Outstanding Rent Report</h2>
@@ -312,7 +312,7 @@ export function ReportsPage() {
       </div>
 
       {/* Section 4: Tenant Payment History */}
-      <section className="rounded-lg border border-[#E7EAE6] bg-white overflow-hidden">
+      <section className="surface-3d rounded-lg overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7EAE6] px-5 py-3.5">
           <div>
             <h2 className="text-[16px] font-semibold text-[#202522]">Tenant Payment History</h2>

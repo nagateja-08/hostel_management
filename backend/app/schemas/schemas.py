@@ -46,13 +46,40 @@ class OwnerOut(BaseModel):
     email: str
     phone: str
     property_name: str
+    role: Literal["admin"] = "admin"
     created_at: datetime
 
 
 class AuthResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    role: Literal["admin"] = "admin"
     owner: OwnerOut
+
+
+class TenantLoginRequest(BaseModel):
+    identifier: str = Field(..., min_length=3, max_length=255)
+    password: str = Field(..., min_length=1)
+
+
+class TenantPortalUser(BaseModel):
+    id: int
+    owner_id: int
+    full_name: str
+    phone: str
+    email: str
+    room_id: int | None
+    room_number: str
+    property_name: str
+    status: Literal["active", "inactive"]
+    role: Literal["tenant"] = "tenant"
+
+
+class TenantAuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    role: Literal["tenant"] = "tenant"
+    tenant: TenantPortalUser
 
 
 # --- Rooms ---
@@ -122,6 +149,8 @@ class TenantCreate(BaseModel):
     rent_due_day: int = Field(default=5, ge=1, le=28)
     emergency_contact: str = Field(default="", max_length=120)
     notes: str = Field(default="", max_length=1000)
+    portal_password: str | None = Field(default=None, min_length=6, max_length=128)
+    portal_active: bool = True
 
     @field_validator("phone")
     @classmethod
@@ -142,6 +171,8 @@ class TenantUpdate(BaseModel):
     status: Literal["active", "inactive"] | None = None
     emergency_contact: str | None = Field(default=None, max_length=120)
     notes: str | None = Field(default=None, max_length=1000)
+    portal_password: str | None = Field(default=None, min_length=6, max_length=128)
+    portal_active: bool | None = None
 
     @field_validator("phone")
     @classmethod
@@ -166,6 +197,7 @@ class TenantOut(BaseModel):
     status: Literal["active", "inactive"]
     emergency_contact: str
     notes: str
+    portal_active: bool = True
     current_month: str
     current_month_expected: float
     current_month_paid: float
@@ -409,3 +441,59 @@ class SettingsUpdateRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     current_password: str = Field(..., min_length=1)
     new_password: str = Field(..., min_length=8, max_length=128)
+
+
+# --- Tenant Self-Service Portal ---
+
+class TenantRoomSummary(BaseModel):
+    room_number: str
+    floor: str
+    room_type: str
+    capacity: int
+    occupied_beds: int
+    amenities: str
+
+
+class TenantPortalDashboard(BaseModel):
+    tenant: TenantPortalUser
+    property_name: str
+    property_address: str
+    owner_name: str
+    owner_phone: str
+    upi_id: str
+    monthly_rent: float
+    security_deposit: float
+    joining_date: date
+    rent_due_day: int
+    emergency_contact: str
+    room: TenantRoomSummary | None
+    current_month: str
+    current_month_label: str
+    current_month_expected: float
+    current_month_paid: float
+    current_month_balance: float
+    current_payment_status: Literal["Paid", "Partially Paid", "Pending", "Overdue", "Inactive"]
+    due_date: date | None
+    overdue_days: int
+    total_paid_all_time: float
+    awaiting_verification_count: int
+    monthly_ledger: list[TenantMonthlyLedgerItem]
+    payments: list[PaymentOut]
+    reminders: list[ReminderOut]
+
+
+class TenantPaymentSubmit(BaseModel):
+    billing_month: str
+    amount: float = Field(..., gt=0, le=1000000)
+    payment_date: date
+    payment_method: Literal["upi", "bank_transfer"] = "upi"
+    transaction_reference: str = Field(..., min_length=4, max_length=120)
+    notes: str = Field(default="", max_length=1000)
+
+    @field_validator("billing_month")
+    @classmethod
+    def validate_month(cls, v: str) -> str:
+        if not MONTH_RE.match(v):
+            raise ValueError("billing_month must be in YYYY-MM format")
+        return v
+

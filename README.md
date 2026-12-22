@@ -39,9 +39,9 @@ cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-On startup in development mode (`DEMO_SEED_ENABLED=true`), if the database has no owners yet, PG PayTrack seeds a realistic demo PG property:
-- **Demo Email**: `rajesh@srisairesidency.in`
-- **Demo Password**: `PayTrack@2026`
+On startup (`DEMO_SEED_ENABLED=true`), if the database has no owners yet, PG PayTrack seeds a realistic demo PG property with separate Admin and Resident portals:
+- **PG Admin Demo**: `rajesh@srisairesidency.in` / `PayTrack@2026`
+- **Tenant Portal Demo**: `pranav.k@gmail.com` (or mobile `9611556677`) / `Tenant@2026`
 
 ### 2. Frontend Setup
 
